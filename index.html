@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Ecrinime Rezervee 💌</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="home">
+  <div class="container">
+    <h1>Bu Site Ecrinime Rezervee 💖</h1>
+    <button onclick="window.location.href='pano.html'" class="romantik-btn">Pano 💌</button>
+  </div>
+</body>
+</html>
+<audio id="arkaMuzik" loop>
+  <source src="Yalın – Sensiz Olmaz.mp3" type="audio/mpeg">
+</audio>
+
+<button id="muzikBtn" class="muzik-btn">🎵 Müzik Aç</button>
+
+<style>
+  .muzik-btn {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    background-color: #ffb6c1;
+    color: white;
+    border: none;
+    border-radius: 30px;
+    padding: 10px 20px;
+    font-size: 18px;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    transition: all 0.3s ease;
+  }
+  .muzik-btn:hover {
+    background-color: black;
+    transform: scale(1.05);
+  }
+</style>
+
+<script>
+  const muzikBtn = document.getElementById("muzikBtn");
+  const arkaMuzik = document.getElementById("arkaMuzik");
+  let muzikCalıyor = false;
+
+  muzikBtn.addEventListener("click", () => {
+    if (muzikCalıyor) {
+      arkaMuzik.pause();
+      muzikBtn.textContent = "🎵 Müzik Aç";
+    } else {
+      arkaMuzik.play();
+      muzikBtn.textContent = "⏸️ Müzik Kapat";
+    }
+    muzikCalıyor = !muzikCalıyor;
+  });
+</script>

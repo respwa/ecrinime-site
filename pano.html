@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Pano 💘</title>
+  <style>
+    body {
+      font-family: 'Comic Sans MS', cursive;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+      background-color: #ffeef2;
+      background-image: url('images.jpg'); /* senin arka plan */
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: cover;
+    }
+
+    h1 {
+      color: #e75480;
+      margin-top: 30px;
+      font-size: 32px;
+      text-shadow: 2px 2px 4px #00000030;
+    }
+
+    .romantik-btn {
+      background-color: #ffb6c1;
+      color: white;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 30px;
+      font-size: 20px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      transition: all 0.4s ease;
+      margin: 10px;
+    }
+
+    .romantik-btn:hover {
+      background-color: black;
+      transform: scale(1.05);
+    }
+
+    .pano-alani {
+      margin: 30px auto;
+      width: 80%;
+      min-height: 400px;
+      background-image: url('pano-bg.jpg');
+      background-size: cover;
+      border-radius: 20px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.2);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      align-items: flex-start;
+      padding: 20px;
+      gap: 15px;
+      position: relative;
+    }
+
+    .pano-resim {
+      position: relative;
+      width: 150px;
+      height: 150px;
+      border: 3px solid #ffb6c1;
+      border-radius: 10px;
+      object-fit: cover;
+      box-shadow: 0 6px 10px rgba(0,0,0,0.3);
+      opacity: 0;
+      transform: translateX(-50px);
+      animation: yapis 0.5s forwards;
+      cursor: pointer;
+    }
+
+    .pano-resim::before {
+      content: "";
+      position: absolute;
+      top: -12px;
+      left: 10px;
+      width: 20px;
+      height: 20px;
+      background-image: url('https://i.imgur.com/6yq8E4v.png');
+      background-size: cover;
+      transform: rotate(-10deg);
+    }
+
+    @keyframes yapis {
+      0% { opacity: 0; transform: translateX(-60px) rotate(-10deg); }
+      40% { transform: translateX(10px); }
+      70% { transform: translateX(-5px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes cekil {
+      0% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-20px) scale(0.5); opacity: 0; }
+    }
+
+    .cekiliyor {
+      animation: cekil 0.4s forwards;
+    }
+
+    .drop-zone {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 100px;
+      color: rgba(255, 182, 193, 0.7);
+      display: none;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    /* Kaydet uyarısı */
+    #kaydetUyari {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+    }
+    .uyari-icerik {
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      text-align: center;
+      font-size: 20px;
+      color: #333;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+    .uyari-icerik button {
+      margin: 10px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 10px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .yes { background: #ffb6c1; color: white; }
+    .no { background: #aaa; color: white; }
+  </style>
+</head>
+<body>
+  <h1>PANO 💕</h1>
+
+  <div class="pano-alani" id="pano">
+    <div id="dropZone" class="drop-zone">+</div>
+  </div>
+
+  <input type="file" id="fileInput" accept="image/*" multiple hidden>
+  <button id="addImageBtn" class="romantik-btn">Resim Ekle +</button>
+  <button id="homeBtn" class="romantik-btn">🏠 Ana Sayfa</button>
+
+  <!-- Kaydet Uyarısı -->
+  <div id="kaydetUyari">
+    <div class="uyari-icerik">
+      <p>Değişiklikleri kaydetmek istiyor musun?</p>
+      <button class="yes" id="kaydetEvet">Kaydet</button>
+      <button class="no" id="kaydetHayir">Kaydetmeden Çık</button>
+    </div>
+  </div>
+
+  <script>
+    const addImageBtn = document.getElementById("addImageBtn");
+    const homeBtn = document.getElementById("homeBtn");
+    const fileInput = document.getElementById("fileInput");
+    const pano = document.getElementById("pano");
+    const dropZone = document.getElementById("dropZone");
+    const kaydetUyari = document.getElementById("kaydetUyari");
+    const kaydetEvet = document.getElementById("kaydetEvet");
+    const kaydetHayir = document.getElementById("kaydetHayir");
+
+    let degisiklikVar = false;
+
+    // Kaydedilmiş resimleri yükle
+    window.addEventListener("load", () => {
+      const kayitli = JSON.parse(localStorage.getItem("panoResimleri") || "[]");
+      kayitli.forEach(src => addImage(src, false));
+    });
+
+    // Kaydetmeden çıkmaya çalışırsa uyar
+    window.addEventListener("beforeunload", (e) => {
+      if (degisiklikVar) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    });
+
+    // Ana sayfa butonu
+    homeBtn.addEventListener("click", () => {
+      kaydetUyari.style.display = "flex";
+    });
+
+    kaydetEvet.addEventListener("click", () => {
+      kaydetVeri();
+      kaydetUyari.style.display = "none";
+      window.location.href = "index.html";
+    });
+
+    kaydetHayir.addEventListener("click", () => {
+      kaydetUyari.style.display = "none";
+      window.location.href = "index.html";
+    });
+
+    // Butonla resim ekleme
+    addImageBtn.addEventListener("click", () => fileInput.click());
+
+    fileInput.addEventListener("change", (e) => {
+      const files = e.target.files;
+      for (let file of files) {
+        if (!file.type.startsWith("image/")) continue;
+        const reader = new FileReader();
+        reader.onload = (ev) => addImage(ev.target.result);
+        reader.readAsDataURL(file);
+      }
+    });
+
+    pano.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropZone.style.display = "block";
+    });
+    pano.addEventListener("dragleave", () => dropZone.style.display = "none");
+    pano.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.style.display = "none";
+      const files = e.dataTransfer.files;
+      for (let file of files) {
+        if (!file.type.startsWith("image/")) continue;
+        const reader = new FileReader();
+        reader.onload = (ev) => addImage(ev.target.result);
+        reader.readAsDataURL(file);
+      }
+    });
+
+    function addImage(src, yeni = true) {
+      const img = document.createElement("img");
+      img.src = src;
+      img.className = "pano-resim";
+
+      img.addEventListener("contextmenu", (ev) => {
+        ev.preventDefault();
+        img.classList.add("cekiliyor");
+        setTimeout(() => {
+          img.remove();
+          kaydetVeri();
+        }, 400);
+      });
+
+      pano.appendChild(img);
+
+      if (yeni) {
+        degisiklikVar = true;
+      }
+    }
+
+    function kaydetVeri() {
+      const tumResimler = [...pano.querySelectorAll(".pano-resim")].map(img => img.src);
+      localStorage.setItem("panoResimleri", JSON.stringify(tumResimler));
+      degisiklikVar = false;
+    }
+  </script>
+</body>
+</html>
+  <!-- 🎵 MÜZİK KISMI BURAYA -->
+  <audio id="arkaMuzik" loop>
+    <source src="Yalın – Sensiz Olmaz.mp3" type="audio/mpeg">
+  </audio>
+
+  <button id="muzikBtn" class="muzik-btn">🎵 Müzik Aç</button>
+
+  <style>
+    .muzik-btn {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background-color: #ffb6c1;
+      color: white;
+      border: none;
+      border-radius: 30px;
+      padding: 10px 20px;
+      font-size: 18px;
+      cursor: pointer;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+      transition: all 0.3s ease;
+    }
+    .muzik-btn:hover {
+      background-color: black;
+      transform: scale(1.05);
+    }
+  </style>
+
+  <script>
+    const muzikBtn = document.getElementById("muzikBtn");
+    const arkaMuzik = document.getElementById("arkaMuzik");
+    let muzikCalıyor = false;
+
+    muzikBtn.addEventListener("click", () => {
+      if (muzikCalıyor) {
+        arkaMuzik.pause();
+        muzikBtn.textContent = "🎵 Müzik Aç";
+      } else {
+        arkaMuzik.play();
+        muzikBtn.textContent = "⏸️ Müzik Kapat";
+      }
+      muzikCalıyor = !muzikCalıyor;
+    });
+  </script>
+</body>
+</html>
